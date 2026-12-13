@@ -680,10 +680,6 @@ async function installCovenant() {
     const about = make("details",menu);
     make("summary",about,"Sobre o Covenant");
     make("p",about,"WhatsApp Desktop • Covenant " + prefs.version + "\nCliente não oficial para Linux. Desenvolvido por Anderson (Covenant).");
-    const link = make("a",make("p",about),"Projeto no GitHub ↗");
-    link.href = "https://github.com/araujo791/Whatsapp-Linux-Covenant";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
 
     const sheet = new CSSStyleSheet();
     document.adoptedStyleSheets = [...document.adoptedStyleSheets,sheet];

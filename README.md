@@ -4,9 +4,13 @@
 [![AUR version](https://img.shields.io/aur/version/whatsapp-linux-covenant?color=1793D1&logo=arch-linux&logoColor=white)](https://aur.archlinux.org/packages/whatsapp-linux-covenant)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-A lightweight, high-performance, and privacy-focused WhatsApp Desktop client for Linux built with modern Electron.
+WhatsApp Covenant is an unofficial Linux desktop client built on WhatsApp Web and Electron.
 
-The Covenant button in the main sidebar opens settings in the chat list area. Use Ctrl+Shift+Comma if there is no room for the icon. Press Escape or click the back arrow to return to your chats.
+## What's new in 1.6.6
+
+Open **Covenant → Sobre o Covenant** in the sidebar to check the installed version and credits. The About section no longer includes an external link. You can check the version without leaving your chats.
+
+The Covenant button opens settings over the chat list. If the sidebar has no room for the button, press `Ctrl+Shift+,`. Press Escape or use the back arrow to return to your chats.
 
 ---
 
@@ -21,7 +25,7 @@ This application loads `https://web.whatsapp.com/` inside Electron and adds desk
 
 ### Covenant controls
 
-- Drag the divider to resize the chat list. Double-click to restore the default width.
+- Drag the divider to resize the chat list. Double-click to restore the default width. The divider and Covenant button disappear while viewing media in full screen.
 - Compact mode scales the list. Avatar mode shows per-chat unread counts up to 99+, keeps the previous list width and uses a dot for unnumbered unread markers.
 - Privacy mode visually blurs chat rows and message bubbles until hovered. It does not hide notifications or prevent screenshots.
 - Choose an accent for the controls, divider and selected row.
@@ -53,6 +57,7 @@ This application loads `https://web.whatsapp.com/` inside Electron and adds desk
 
 | Shortcut | Description |
 | :--- | :--- |
+| `Ctrl` + `Shift` + `,` | Toggle Covenant settings |
 | `Ctrl` + `+` | Zoom In |
 | `Ctrl` + `-` | Zoom Out |
 | `Ctrl` + `0` | Reset Zoom to 100% |
@@ -85,10 +90,14 @@ makepkg -si
 ```
 
 ### 📦 Binary Releases
-Pre-built packages are available on the [GitHub Releases](https://github.com/araujo791/Whatsapp-Linux-Covenant/releases) page:
-- `whatsapp-linux-covenant-*.tar.gz` (Universal Linux binary archive)
-- `.AppImage` (Self-contained universal executable)
-- `.deb` (Debian, Ubuntu, Linux Mint)
+Download [WhatsApp Covenant 1.6.6 for Linux x86_64](https://github.com/araujo791/Whatsapp-Linux-Covenant/releases/download/v1.6.6/whatsapp-linux-covenant-1.6.6-x86_64.tar.gz). From the download directory, run
+
+```bash
+tar -xzf whatsapp-linux-covenant-1.6.6-x86_64.tar.gz
+./whatsapp-desktop-linux-1.6.6/whatsapp-linux-covenant
+```
+
+If an older version is still running in the tray, quit it with `Ctrl+Q` before launching the updated version.
 
 ---
 

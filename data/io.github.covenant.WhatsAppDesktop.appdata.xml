@@ -38,6 +38,9 @@
   </screenshots>
 
   <releases>
+    <release version="1.6.6" date="2026-12-13">
+      <description><p>Remove the external link from the About section of the Covenant sidebar.</p></description>
+    </release>
     <release version="1.6.5" date="2026-12-13">
       <description><p>Hide Covenant controls in full screen and while the media viewer covers the chat list.</p></description>
     </release>
