@@ -6,18 +6,28 @@
 
 A lightweight, high-performance, and privacy-focused WhatsApp Desktop client for Linux built with modern Electron.
 
-As WhatsApp does not compile an official native client for Linux, this project provides a **100% native, untouched WhatsApp Web interface** paired with **zero-configuration background optimizations** and full Linux desktop integration.
+The Covenant button in the main sidebar opens settings in the chat list area. Use Ctrl+Shift+Comma if there is no room for the icon. Press Escape or click the back arrow to return to your chats.
 
 ---
 
 ## 📜 Disclaimer
-This application loads `https://web.whatsapp.com/` inside an optimized Electron runtime without modifying or altering the visual integrity of the official webpage.
+This application loads `https://web.whatsapp.com/` inside Electron and adds desktop controls to the interface.
 
 *This project is an unofficial wrapper and is not affiliated with, endorsed by, or supported by WhatsApp Inc. or Meta.*
 
 ---
 
 ## ✨ Features & Optimizations
+
+### Covenant controls
+
+- Drag the divider to resize the chat list. Double-click to restore the default width.
+- Compact mode scales the list. Avatar mode shows per-chat unread counts up to 99+, keeps the previous list width and uses a dot for unnumbered unread markers.
+- Privacy mode visually blurs chat rows and message bubbles until hovered. It does not hide notifications or prevent screenshots.
+- Choose an accent for the controls, divider and selected row.
+- Pin the main window or opt into starting in the tray at login.
+- Do Not Disturb pauses notifications and mutes all audio in the main window, including calls and media, for 30 minutes, one hour or eight hours.
+- These settings are local to this desktop. The desktop entry uses the Internet category.
 
 ### 🚀 Silent Background Performance Optimizations
 - **WebRTC Privacy Shield**: Intercepts and sanitizes WebRTC ICE candidate generation to prevent local network and public IP address leaks.
@@ -70,7 +80,7 @@ yay -S whatsapp-linux-covenant
 Or clone and build manually via `makepkg`:
 ```bash
 git clone https://aur.archlinux.org/whatsapp-linux-covenant.git
-cd aur-whatsapp-linux-covenant
+cd whatsapp-linux-covenant
 makepkg -si
 ```
 
@@ -85,7 +95,7 @@ Pre-built packages are available on the [GitHub Releases](https://github.com/ara
 ## 🛠️ Building from Source
 
 ### 1. Requirements
-- **Node.js** (v20+ recommended)
+- **Node.js** (v24 recommended)
 - **npm**
 
 ### 2. Clone and Install Dependencies

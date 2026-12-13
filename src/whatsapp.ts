@@ -1,3 +1,5 @@
+import { findIcon } from "./util";
+import { registerCovenant, quiet } from "./covenant";
 import { app, BrowserWindow, ipcMain, nativeTheme, session, Session, shell } from "electron";
 import path from "path";
 import ChromeVersionFix from "./fix/chrome-version-fix";
@@ -22,6 +24,7 @@ export default class WhatsApp {
         nativeTheme.themeSource = "system";
 
         this.window = new BrowserWindow({
+            icon: findIcon("io.github.covenant.WhatsAppDesktop.png", 512),
             title: "WhatsApp",
             width: 1100,
             height: 700,
@@ -30,7 +33,7 @@ export default class WhatsApp {
             show: !process.argv.includes("--start-hidden"),
             webPreferences: {
                 preload: path.join(__dirname, 'preload.js'),
-                contextIsolation: false, // native Notification override in preload :(
+                contextIsolation: true, sandbox: true,
                 spellcheck: true
             }
         });
@@ -48,6 +51,7 @@ export default class WhatsApp {
         this.setupPermissions();
         this.makeLinksOpenInBrowser();
         this.registerListeners();
+        registerCovenant(this.window);
 
         this.moduleManager.beforeLoad();
 
@@ -79,6 +83,7 @@ export default class WhatsApp {
         }
 
         this.secondAccountWindow = new BrowserWindow({
+            icon: findIcon("io.github.covenant.WhatsAppDesktop.png", 512),
             title: "WhatsApp (Segunda Conta)",
             width: 1100,
             height: 700,
@@ -87,7 +92,7 @@ export default class WhatsApp {
             webPreferences: {
                 partition: 'persist:covenant_account2',
                 preload: path.join(__dirname, 'preload.js'),
-                contextIsolation: false,
+                contextIsolation: true, sandbox: true,
                 spellcheck: true
             }
         });
@@ -114,12 +119,12 @@ export default class WhatsApp {
         const setupSession = (sess: Session) => {
             sess.setPermissionRequestHandler((_webContents, permission, callback) => {
                 const allowed = ["notifications", "media", "mediaKeySystem", "fullscreen"];
-                callback(allowed.includes(permission));
+                callback(allowed.includes(permission) && !(permission === "notifications" && sess === session.defaultSession && quiet()));
             });
 
             sess.setPermissionCheckHandler((_webContents, permission) => {
                 const allowed = ["notifications", "media", "mediaKeySystem", "fullscreen"];
-                return allowed.includes(permission);
+                return allowed.includes(permission) && !(permission === "notifications" && sess === session.defaultSession && quiet());
             });
         };
 

@@ -4,5 +4,5 @@ Exec=whatsapp-linux-covenant %U
 Type=Application
 Icon=io.github.covenant.WhatsAppDesktop
 Comment=An unofficial WhatsApp client for Linux (Covenant Edition), built with Electron.
-Categories=Utility;Network;Chat;InstantMessaging;
+Categories=Network;
 StartupWMClass=whatsapp-linux-covenant

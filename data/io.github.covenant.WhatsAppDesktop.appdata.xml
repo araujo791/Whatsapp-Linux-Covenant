@@ -38,6 +38,24 @@
   </screenshots>
 
   <releases>
+    <release version="1.6.5" date="2026-12-13">
+      <description><p>Hide Covenant controls in full screen and while the media viewer covers the chat list.</p></description>
+    </release>
+    <release version="1.6.4" date="2026-12-13">
+      <description><p>Keep the emoji button at its natural width next to the attachment button.</p></description>
+    </release>
+    <release version="1.6.3" date="2026-12-13">
+      <description><p>Keep composer controls together and blur conversation rows in privacy mode.</p></description>
+    </release>
+    <release version="1.6.2" date="2026-12-13">
+      <description><p>Align incoming message bubbles with the left edge of the composer.</p></description>
+    </release>
+    <release version="1.6.1" date="2026-12-13">
+      <description><p>Reduced the left gutter for incoming messages to align with the composer.</p></description>
+    </release>
+    <release version="1.6.0" date="2026-12-13">
+      <description><p>Integrated Covenant settings, resizable chat list, privacy and compact modes, accent colors and timed notification controls.</p></description>
+    </release>
     <release version="1.5.1" date="2026-11-08">
       <description>
         <p>Pure Native Interface with Silent Performance Optimizations:</p>
