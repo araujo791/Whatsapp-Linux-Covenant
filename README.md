@@ -4,11 +4,13 @@
 [![AUR version](https://img.shields.io/aur/version/whatsapp-linux-covenant?color=1793D1&logo=arch-linux&logoColor=white)](https://aur.archlinux.org/packages/whatsapp-linux-covenant)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-WhatsApp Covenant is an unofficial Linux desktop client built on WhatsApp Web and Electron.
+WhatsApp Covenant is an unofficial Linux desktop client built on WhatsApp Web and Electron. Drag the divider to give the conversation more room, or switch to avatars and keep unread counts visible. On a shared screen, turn on privacy mode and hover over the one chat or message you want to read.
 
-## What's new in 1.6.6
+[Install from the AUR](https://aur.archlinux.org/packages/whatsapp-linux-covenant) · [Download for Linux x86_64](https://github.com/araujo791/Whatsapp-Linux-Covenant/releases/latest)
 
-Open **Covenant → Sobre o Covenant** in the sidebar to check the installed version and credits. The About section no longer includes an external link. You can check the version without leaving your chats.
+## Choose how your chats appear
+
+![Demo with fictional contacts showing the standard chat list, privacy blur with one chat revealed, and avatars with unread counts](docs/chat-modes.png)
 
 The Covenant button opens settings over the chat list. If the sidebar has no room for the button, press `Ctrl+Shift+,`. Press Escape or use the back arrow to return to your chats.
 
