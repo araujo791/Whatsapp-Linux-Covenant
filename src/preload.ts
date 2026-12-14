@@ -163,6 +163,15 @@ function installChatDivider() {
             flex:1 1 0% !important; min-width:0 !important; max-width:none !important;
             margin-inline:0 !important; text-align:start !important;
         }
+        /* Keep the native sticky anchor and expand equally on either side.
+           At 28px the avatar grows 4px per side, leaving 8px to the bubble. */
+        #main [data-cv-participant] {
+            scale:var(--cv-avatar-scale) !important;
+            transform-origin:center top !important;
+            border-radius:50% !important;
+            outline:1px solid rgba(128,128,128,.36) !important;
+            outline-offset:-1px !important;
+        }
         #main [data-cv-in] { translate:var(--cv-inset) 0 !important }
         [data-covenant-width] {
             flex: 0 0 var(--covenant-width) !important;
@@ -358,11 +367,32 @@ function installChatDivider() {
         return false;
     }
 
+    function sizeParticipants(main: HTMLElement) {
+        let found = false;
+        for (const button of main.querySelectorAll<HTMLElement>('[role="button"]')) {
+            const size = button.offsetWidth;
+            const participant = size >= 24 && size <= 44 && Math.abs(button.offsetHeight - size) <= 2 &&
+                !button.closest("header, footer") && getComputedStyle(button).position === "sticky";
+            if (participant) found = true;
+            if (participant && size <= 36 && button.querySelector('img, svg, [role="img"], [data-icon]')) {
+                const scale = String(Math.min(36, size + 8) / size);
+                if (button.style.getPropertyValue("--cv-avatar-scale") !== scale) {
+                    button.style.setProperty("--cv-avatar-scale", scale);
+                    button.setAttribute("data-cv-participant", "");
+                }
+            } else if (button.hasAttribute("data-cv-participant")) {
+                button.removeAttribute("data-cv-participant");
+                button.style.removeProperty("--cv-avatar-scale");
+            }
+        }
+        return found;
+    }
+
     function alignIncoming() {
         const main = document.getElementById("main");
         const footer = main?.querySelector("footer");
         const active = new Map<HTMLElement,number>();
-        if (footer && main && !hasParticipantGutter(main)) {
+        if (footer && main && !sizeParticipants(main) && !hasParticipantGutter(main)) {
             const bounds = main.getBoundingClientRect();
             let target = bounds.left + 24;
             for (let el = footer.querySelector<HTMLElement>('[contenteditable="true"]');

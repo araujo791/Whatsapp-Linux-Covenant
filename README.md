@@ -92,11 +92,11 @@ makepkg -si
 ```
 
 ### 📦 Binary Releases
-Download [WhatsApp Covenant 1.6.7 for Linux x86_64](https://github.com/araujo791/Whatsapp-Linux-Covenant/releases/download/v1.6.7/whatsapp-linux-covenant-1.6.7-x86_64.tar.gz). From the download directory, run
+Download [WhatsApp Covenant 1.6.9 for Linux x86_64](https://github.com/araujo791/Whatsapp-Linux-Covenant/releases/download/v1.6.9/whatsapp-linux-covenant-1.6.9-x86_64.tar.gz). From the download directory, run
 
 ```bash
-tar -xzf whatsapp-linux-covenant-1.6.7-x86_64.tar.gz
-./whatsapp-desktop-linux-1.6.7/whatsapp-linux-covenant
+tar -xzf whatsapp-linux-covenant-1.6.9-x86_64.tar.gz
+./whatsapp-desktop-linux-1.6.9/whatsapp-linux-covenant
 ```
 
 If an older version is still running in the tray, quit it with `Ctrl+Q` before launching the updated version.

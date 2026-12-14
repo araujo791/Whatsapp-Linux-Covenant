@@ -38,6 +38,12 @@
   </screenshots>
 
   <releases>
+    <release version="1.6.9" date="2026-12-14">
+      <description><p>Enlarge group participant photos to 36 pixels with a subtle circular border.</p></description>
+    </release>
+    <release version="1.6.8" date="2026-12-14">
+      <description><p>Detect sticky group avatars outside message rows and preserve their native spacing.</p></description>
+    </release>
     <release version="1.6.7" date="2026-12-14">
       <description><p>Keep participant avatars clear of sender names in group conversations.</p></description>
     </release>
