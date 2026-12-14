@@ -335,11 +335,34 @@ function installChatDivider() {
     // Business Web centers the history independently of the composer. Measure
     // the actual bubble inside each row, including both levels of indentation.
     const adjustedRows = new Set<HTMLElement>();
+    // A participant avatar can be outside the translated message wrapper.
+    // Preserve the native group gutter, including consecutive messages without photos.
+    function hasParticipantGutter(main: HTMLElement) {
+        if (main.querySelector([
+            '[data-id*="@g.us"]', 'header [data-icon*="group"]',
+            '[role="row"] [data-testid="author-name"]', '[role="row"] [data-testid="avatar"]',
+            '[role="row"] [data-icon*="default-user"]'
+        ].join(","))) return true;
+
+        // Some Business layouts use opaque row IDs and unlabelled avatar images.
+        for (const image of main.querySelectorAll('[role="row"] img, [role="row"] [role="img"]')) {
+            const rect = image.getBoundingClientRect();
+            if (rect.width < 24 || rect.width > 44 || Math.abs(rect.width - rect.height) > 2) continue;
+            const row = image.closest('[role="row"]');
+            const frame = row.getBoundingClientRect();
+            const shifted = image.closest<HTMLElement>("[data-cv-in]");
+            const offset = shifted ? parseFloat(shifted.style.getPropertyValue("--cv-inset")) : 0;
+            const left = rect.left - offset - frame.left;
+            if (left >= -2 && left < 52 && frame.width > 160) return true;
+        }
+        return false;
+    }
+
     function alignIncoming() {
         const main = document.getElementById("main");
         const footer = main?.querySelector("footer");
         const active = new Map<HTMLElement,number>();
-        if (footer && main) {
+        if (footer && main && !hasParticipantGutter(main)) {
             const bounds = main.getBoundingClientRect();
             let target = bounds.left + 24;
             for (let el = footer.querySelector<HTMLElement>('[contenteditable="true"]');
@@ -350,8 +373,6 @@ function installChatDivider() {
                     break;
                 }
             }
-            const group = main.querySelector('header [data-icon*="group"],[role=row] [data-testid="author-name"],[role=row] [data-testid="avatar"],[role=row] [data-icon*="default-user"]');
-            if (group) target = Math.max(target,bounds.left + 62);
             for (const row of main.querySelectorAll<HTMLElement>('[role="row"] > [data-id], .message-in')) {
                 if (row.matches(".message-out") || row.querySelector(".message-out, .message-in")) continue;
                 const frame = row.getBoundingClientRect();
@@ -527,7 +548,7 @@ function installChatDivider() {
     const observer = new ResizeObserver(schedule);
     new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
     document.addEventListener("load", e => {
-        if (e.target instanceof HTMLImageElement && e.target.closest("#pane-side")) schedule();
+        if (e.target instanceof HTMLImageElement && e.target.closest("#pane-side, #main [role=row]")) schedule();
     }, true);
     fullScreen.addEventListener("change", schedule);
     document.addEventListener("fullscreenchange", schedule);
