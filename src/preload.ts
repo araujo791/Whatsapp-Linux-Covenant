@@ -498,6 +498,11 @@ function installChatDivider() {
         const rail = findNavigationRail();
         const columns = rail ? columnsFor(rail) : new Set<HTMLElement>();
         const next = rail && activeColumn(rail, columns);
+        // A viewer can cover the sidebar without removing it. Keep its layout underneath.
+        if (!next && panel?.isConnected) {
+            suspendControls();
+            return;
+        }
         if (next !== panel) {
             panel?.removeAttribute("data-cv-list");
             observer.disconnect();

@@ -38,6 +38,9 @@
   </screenshots>
 
   <releases>
+    <release version="1.6.13" date="2026-12-28">
+      <description><p>Keep sidebar width stable while opening and closing the media viewer.</p></description>
+    </release>
     <release version="1.6.12" date="2026-12-27">
       <description><p>Share a draggable divider and saved sidebar width across tabs.</p></description>
     </release>
