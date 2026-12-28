@@ -138,6 +138,14 @@ function installPdfClickController() {
 // -------------------------------------------------------------
 // INITIALIZATION
 // -------------------------------------------------------------
+function findNavigationRail(): HTMLElement | undefined {
+    return Array.from(document.querySelectorAll<HTMLElement>("header")).find(header => {
+        const rect = header.getBoundingClientRect();
+        return rect.left >= 0 && rect.left < 100 && rect.width >= 40 &&
+            rect.width < 110 && rect.height >= Math.min(250, innerHeight * .6);
+    });
+}
+
 function installChatDivider() {
     if (location.hostname !== "web.whatsapp.com" || window !== window.top) return;
 
@@ -146,7 +154,7 @@ function installChatDivider() {
     let preferred = 0;
     try { preferred = Number(localStorage.getItem(key)) || 0; } catch {}
     let panel: HTMLElement;
-    let backing: HTMLElement;
+    const resized = new Set<HTMLElement>();
     let max = 0;
     let drag: { id: number, offset: number, initial: number } | undefined;
 
@@ -205,7 +213,7 @@ function installChatDivider() {
     bar.title = "Arraste ou use as setas para ajustar. Clique duas vezes para restaurar.";
     bar.setAttribute("role", "separator");
     bar.setAttribute("aria-orientation", "vertical");
-    bar.setAttribute("aria-label", "Largura da lista de conversas");
+    bar.setAttribute("aria-label", "Largura do painel lateral");
     bar.setAttribute("aria-valuemin", String(min));
     document.body.append(bar);
 
@@ -215,25 +223,32 @@ function installChatDivider() {
     }
 
     function clearWidth() {
-        resetColumn(panel);
-        resetColumn(backing);
-        backing = null;
+        resized.forEach(resetColumn);
+        resized.clear();
     }
 
-    // WhatsApp renders the column borders in a separate, absolutely positioned row.
-    function findBackingColumn(): HTMLElement {
-        const bounds = panel.getBoundingClientRect();
-        for (const layer of Array.from(panel.parentElement.children)) {
-            if (layer === panel || getComputedStyle(layer).position !== "absolute") continue;
-            for (const column of Array.from(layer.children)) {
-                if (!(column instanceof HTMLElement) || !column.nextElementSibling) continue;
-                const rect = column.getBoundingClientRect();
-                if (Math.abs(rect.left - bounds.left) < 2 && Math.abs(rect.height - bounds.height) < 2 &&
-                    rect.width > 150 && rect.width < layer.clientWidth - 100 &&
-                    getComputedStyle(column.nextElementSibling).borderLeftWidth === "1px") return column;
+    // The tab, the underlying chat list and the border may live in separate
+    // full-window layers. Resize only the left column of each layer.
+    function columnsFor(rail: HTMLElement) {
+        const edge = rail.getBoundingClientRect();
+        const root = rail.parentElement;
+        const bounds = root.getBoundingClientRect();
+        const columns = new Set<HTMLElement>();
+        function visit(parent: HTMLElement, depth: number) {
+            for (const el of Array.from(parent.children)) {
+                if (!(el instanceof HTMLElement) || el === rail) continue;
+                const r = el.getBoundingClientRect();
+                if (r.height < edge.height * .9 || r.left > edge.right + 3) continue;
+                if (Math.abs(r.left - edge.right) <= 3 && r.width >= 72 &&
+                    r.right < bounds.right - 100) {
+                    columns.add(el);
+                } else if (depth < 5 && r.right >= bounds.right - 12) {
+                    visit(el, depth + 1);
+                }
             }
         }
-        return null;
+        visit(root, 0);
+        return columns;
     }
 
     // Measure the visible scrollport, excluding the scrollbar. Account for compact zoom
@@ -446,18 +461,26 @@ function installChatDivider() {
     }
 
     const fullScreen = matchMedia("(display-mode: fullscreen)");
-    function covered(rect: DOMRect) {
-        if (document.fullscreenElement || fullScreen.matches) return true;
-        // Media previews are often ordinary overlays, not HTML fullscreen.
-        // Ignore our own menu when checking whether the chat list is accessible.
+    function activeColumn(rail: HTMLElement, columns: Set<HTMLElement>) {
+        if (document.fullscreenElement || fullScreen.matches) return null;
+        const rect = rail.getBoundingClientRect();
         const tools = document.getElementById("covenant-tools");
-        return [0.5, 0.25, 0.8].every(fraction => {
-            const front = document.elementsFromPoint(rect.left + rect.width / 2,
+        for (const fraction of [0.5, 0.25, 0.8]) {
+            const front = document.elementsFromPoint(rect.right + 32,
                 rect.top + rect.height * fraction).find(el => el !== tools && el !== bar);
-            return !front || !panel.contains(front);
-        });
+            if (!front) continue;
+            for (const column of columns) if (column.contains(front)) return column;
+        }
+        return null;
     }
     function suspendControls() {
+        // Navigation stays usable even when another tab replaces the chat DOM.
+        const rail = findNavigationRail();
+        const r = rail?.getBoundingClientRect();
+        const keepMenu = !!r && !document.fullscreenElement && !fullScreen.matches &&
+            [0.1,0.5,0.9].some(y => rail.contains(document.elementsFromPoint(
+                r.left + r.width / 2, r.top + r.height * y
+            ).find(el => el.id !== "covenant-tools")));
         if (drag) {
             const {id,initial} = drag;
             drag = undefined;
@@ -465,57 +488,48 @@ function installChatDivider() {
             if (bar.hasPointerCapture(id)) bar.releasePointerCapture(id);
         }
         bar.hidden = true;
-        document.documentElement.setAttribute("data-cv-covered","");
+        document.documentElement.toggleAttribute("data-cv-covered", !keepMenu);
         window.dispatchEvent(new Event("covenant-position"));
     }
 
     function layout() {
         alignComposer();
         alignIncoming();
-        const side = document.getElementById("pane-side") || document.getElementById("side")
-            || document.querySelector<HTMLElement>('[data-testid="chat-list"], [aria-label="Lista de conversas"], [aria-label="Chat list"]');
-        let next: HTMLElement = null;
-        if (side) {
-            const list = side.getBoundingClientRect();
-            for (let el = side; el && el !== document.body; el = el.parentElement) {
-                const rect = el.getBoundingClientRect();
-                const parent = el.parentElement.getBoundingClientRect();
-                // Select the column where the containing row extends into the chat.
-                if ((rect.width >= 150 || el === panel) && rect.left < 180 && (el === panel || rect.right >= list.right - 2) &&
-                    parent.right - rect.right > 100 && rect.height >= list.height &&
-                    getComputedStyle(el).position !== "absolute") {
-                    next = el;
-                    break;
-                }
-            }
-        }
+        const rail = findNavigationRail();
+        const columns = rail ? columnsFor(rail) : new Set<HTMLElement>();
+        const next = rail && activeColumn(rail, columns);
         if (next !== panel) {
             panel?.removeAttribute("data-cv-list");
-            clearWidth();
             observer.disconnect();
             panel = next;
             if (panel) {
                 panel.setAttribute("data-cv-list","");
                 observer.observe(panel);
-                observer.observe(panel.parentElement);
+                observer.observe(rail.parentElement);
             }
         }
-        const hide = () => { bar.hidden = true; clearWidth(); updateBadges(null); };
-        if (!panel || !side.offsetHeight) { hide(); suspendControls(); return; }
-        const box = panel.getBoundingClientRect();
-        if (covered(box)) { suspendControls(); return; }
+        if (!panel) {
+            clearWidth();
+            updateBadges(null);
+            suspendControls();
+            return;
+        }
         document.documentElement.removeAttribute("data-cv-covered");
-        const available = panel.parentElement.getBoundingClientRect().right - box.left;
+        const available = rail.parentElement.getBoundingClientRect().right - rail.getBoundingClientRect().right;
         max = Math.min(660, Math.floor(available - 400));
-        if (max < min) { hide(); window.dispatchEvent(new Event("covenant-position")); return; }
-        const avatars = document.documentElement.hasAttribute("data-cv-avatars");
-        if (preferred || avatars) {
-            if (!backing?.isConnected) backing = findBackingColumn();
-            const width = avatars ? "76px" : Math.min(max, Math.max(min, preferred)) + "px";
-            for (const column of [panel, backing]) {
-                if (!column) continue;
-                column.style.setProperty("--covenant-width", width);
+        const side = panel.querySelector<HTMLElement>('#pane-side, [data-testid="chat-list"]');
+        const avatars = !!side && document.documentElement.hasAttribute("data-cv-avatars");
+        const width = avatars ? "76px" : Math.min(max, Math.max(min, preferred)) + "px";
+        if ((preferred || avatars) && max >= min) {
+            for (const column of resized) if (!columns.has(column)) {
+                resetColumn(column);
+                resized.delete(column);
+            }
+            for (const column of columns) {
+                if (column.style.getPropertyValue("--covenant-width") !== width)
+                    column.style.setProperty("--covenant-width", width);
                 column.setAttribute("data-covenant-width", "");
+                resized.add(column);
             }
         } else clearWidth();
         const rect = panel.getBoundingClientRect();
@@ -523,7 +537,7 @@ function installChatDivider() {
         Object.assign(bar.style, { left: rect.right - 5 + "px", top: rect.top + "px", height: rect.height + "px" });
         bar.setAttribute("aria-valuemax", String(max));
         bar.setAttribute("aria-valuenow", String(Math.round(rect.width)));
-        bar.hidden = avatars;
+        bar.hidden = avatars || max < min;
         if (avatars) centerAvatars(side);
         updateBadges(avatars ? side : null);
         window.dispatchEvent(new Event("covenant-position"));
@@ -789,8 +803,7 @@ async function installCovenant() {
             return;
         }
         const panel = document.querySelector<HTMLElement>("[data-cv-list]");
-        if (!panel) { host.style.display = "none"; return; }
-        const rail = panel.parentElement.querySelector<HTMLElement>(":scope > header");
+        const rail = panel?.parentElement.querySelector<HTMLElement>(":scope > header") || findNavigationRail();
         if (!rail) { host.style.display = "none"; return; }
         // Keep the native horizontal header and its nested toolbar untouched.
         // Place the launcher in the largest free interval between native controls.
@@ -814,8 +827,9 @@ async function installCovenant() {
         launch.style.display = fits ? "flex" : "none";
         host.style.left = Math.round(box.left + (box.width - 40)/2) + "px";
         host.style.top = Math.round(top + Math.min(12,(gap - 40)/2)) + "px";
-        const bounds = panel.getBoundingClientRect();
-        const bg = getComputedStyle(panel).backgroundColor;
+        const bounds = panel?.getBoundingClientRect() ??
+            {left:box.right, top:box.top, height:box.height, width:400};
+        const bg = getComputedStyle(panel || rail).backgroundColor;
         const rgb = bg.match(/\d+/g)?.map(Number);
         const dark = rgb && rgb.length === 3 ? rgb[0] < 125 : document.body.classList.contains("dark") || matchMedia("(prefers-color-scheme: dark)").matches;
         for (const [key,value] of Object.entries(dark ?

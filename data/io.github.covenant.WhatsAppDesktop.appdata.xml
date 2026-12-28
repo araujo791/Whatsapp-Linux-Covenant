@@ -38,6 +38,15 @@
   </screenshots>
 
   <releases>
+    <release version="1.6.12" date="2026-12-27">
+      <description><p>Share a draggable divider and saved sidebar width across tabs.</p></description>
+    </release>
+    <release version="1.6.11" date="2026-12-27">
+      <description><p>Restrict resizing to the main chat column and keep Covenant accessible from Calls.</p></description>
+    </release>
+    <release version="1.6.10" date="2026-12-27">
+      <description><p>Restore native panel sizing in Calls and reapply the saved chat width on return.</p></description>
+    </release>
     <release version="1.6.9" date="2026-12-14">
       <description><p>Enlarge group participant photos to 36 pixels with a subtle circular border.</p></description>
     </release>

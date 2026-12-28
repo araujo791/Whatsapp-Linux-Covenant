@@ -27,7 +27,7 @@ This application loads `https://web.whatsapp.com/` inside Electron and adds desk
 
 ### Covenant controls
 
-- Drag the divider to resize the chat list. Double-click to restore the default width. The divider and Covenant button disappear while viewing media in full screen.
+- Drag the divider to resize the sidebar. Chats, Calls and other tabs with a side panel share the saved width. Double-click to restore the default width. The divider and Covenant button disappear while viewing media in full screen.
 - Compact mode scales the list. Avatar mode shows per-chat unread counts up to 99+, keeps the previous list width and uses a dot for unnumbered unread markers.
 - Privacy mode visually blurs chat rows and message bubbles until hovered. It does not hide notifications or prevent screenshots.
 - Choose an accent for the controls, divider and selected row.
@@ -92,11 +92,11 @@ makepkg -si
 ```
 
 ### 📦 Binary Releases
-Download [WhatsApp Covenant 1.6.9 for Linux x86_64](https://github.com/araujo791/Whatsapp-Linux-Covenant/releases/download/v1.6.9/whatsapp-linux-covenant-1.6.9-x86_64.tar.gz). From the download directory, run
+Download [WhatsApp Covenant 1.6.12 for Linux x86_64](https://github.com/araujo791/Whatsapp-Linux-Covenant/releases/download/v1.6.12/whatsapp-linux-covenant-1.6.12-x86_64.tar.gz). From the download directory, run
 
 ```bash
-tar -xzf whatsapp-linux-covenant-1.6.9-x86_64.tar.gz
-./whatsapp-desktop-linux-1.6.9/whatsapp-linux-covenant
+tar -xzf whatsapp-linux-covenant-1.6.12-x86_64.tar.gz
+./whatsapp-desktop-linux-1.6.12/whatsapp-linux-covenant
 ```
 
 If an older version is still running in the tray, quit it with `Ctrl+Q` before launching the updated version.
